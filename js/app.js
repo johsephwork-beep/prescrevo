@@ -57,7 +57,7 @@ function receita(gs) {
 }
 function ficha() {
   const c = atual, p = lePac(), ped = pedPara(p, c), gs = itensPara(c, p);
-  const lidas = c.fo.filter(f => FONTES[f].lido && f !== 'rename'), resto = c.fo.filter(f => !lidas.includes(f));
+  const lidas = c.fo.filter(f => FONTES[f].lido), resto = c.fo.filter(f => !FONTES[f].lido);
   const foco = document.activeElement?.id;
   $('#ficha').innerHTML = `<p class="voltar"><a href="#inicio">Voltar à lista</a></p>
   <div class="cab"><h1>${esc(c.n)}</h1><button id="bfav" aria-pressed="${favs.includes(c.id)}">${favs.includes(c.id) ? 'Favorita' : 'Favoritar'}</button></div>
@@ -72,7 +72,7 @@ function ficha() {
   <h2>Receita pronta</h2><textarea id="txt" aria-label="Texto da receita, pode editar" spellcheck="false">${esc(receita(gs))}</textarea>
   <div class="acoes"><button class="p" id="copiar">Copiar receita</button>${self === top ? '<button id="imprimir">Imprimir</button>' : ''}</div>
   <h2>Orientações e seguimento</h2><ul>${c.ori.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
-  <h2>Fontes</h2><p>${lidas.length ? `<span class="lido">${resto.some(f => f !== 'rename') ? 'Parte das doses foi conferida em documento original lido.' : 'Doses principais conferidas no documento original citado abaixo.'}</span> Preparo, sintomáticos e o que não estiver nele: confira na bula.` : '<span class="lido">Doses de uso corrente, sem conferência linha a linha no documento original.</span> Confira na bula ou no protocolo do serviço.'}</p>
+  <h2>Fontes</h2><p><span class="lido">Doses principais conferidas nos documentos abaixo.</span> ${c.nv ? `<b>Ainda não conferido: ${esc(c.nv)}.</b> Veja na bula ou no protocolo do serviço.` : 'Preparo e sintomáticos podem variar: siga a bula e o protocolo do serviço.'}</p>
   <ul>${[...lidas, ...resto].map(f => `<li><a href="${esc(FONTES[f].u)}" target="_blank" rel="noopener">${esc(FONTES[f].t)}</a></li>`).join('')}</ul>`;
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
 }
@@ -129,8 +129,9 @@ ${EPI.map(e => `<div class="epi"><b>${esc(e.v)}</b><p><a href="#${e.id}">${esc(e
 <table><thead><tr><th>Município</th><th>Unidade</th><th>Endereço</th><th>Telefone</th></tr></thead><tbody>${SOROS.map(l => `<tr>${l.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <p><a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/animais-peconhentos/hospitais-de-referencia/sergipe" target="_blank" rel="noopener">Lista do Ministério da Saúde</a></p>`;
 $('#v-fontes').innerHTML = `<div class="pg"><h1>Fontes e limites</h1><p>As doenças foram escolhidas pela epidemiologia de Sergipe e pelas queixas comuns de pronto-socorro e atenção básica. Não há um ranking nacional único de diagnósticos.</p><p>Elaborado em dezembro de 2026 com apoio de inteligência artificial. Precisa de revisão por médico antes do uso de rotina.</p>
-<h2>Documentos lidos para este site</h2><ul>${Object.values(FONTES).filter(f => f.lido).map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a></li>`).join('')}</ul>
-<h2>Referências de uso corrente, não conferidas linha a linha</h2><ul>${Object.values(FONTES).filter(f => !f.lido).map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a></li>`).join('')}</ul>
+<h2>Documentos abertos para este site (seções de dose e preparo)</h2><ul>${Object.values(FONTES).filter(f => f.lido).map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a></li>`).join('')}</ul>
+<h2>Referências de uso corrente, não abertas no original</h2><ul>${Object.values(FONTES).filter(f => !f.lido).map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a></li>`).join('')}</ul>
+<h2>O que ainda falta conferir</h2><ul>${COND.filter(c => c.nv).map(c => `<li><a href="#${c.id}">${esc(c.n)}</a>: ${esc(c.nv)}</li>`).join('')}<li><a href="#calculadoras">Bomba de infusão</a>: faixas de dose de vasopressina, midazolam e fentanila</li></ul>
 <h2>Como a dose é calculada</h2><ul><li>Criança: menor de 12 anos, ou menor de 18 com menos de 40 kg. Sem idade, vale o peso (abaixo de 40 kg). Você pode forçar em “Tratar como”.</li><li>A dose por kg nunca passa do máximo por tomada.</li><li>O sexo entra na função renal, no peso predito e nos alertas de gestação.</li><li>A função renal não ajusta as doses sozinha: siga a observação de cada item.</li></ul></div>`;
 
 /* ---- navegação ---- */

@@ -70,3 +70,19 @@ test('infusões e fórmulas', () => {
   a.equal(Math.round(M.clcr(40, 72, 1, 'M')), 100); a.equal(Math.round(M.clcr(40, 72, 1, 'F')), 85);
   a.equal(M.holliday(10), 1000); a.equal(M.holliday(25), 1600);
 });
+test('correções após conferência nas fontes', () => {
+  const k = (peso, meses) => pac({ peso, meses }), ad = pac({ peso: 70, meses: 480 });
+  a.match(acha('amigdalite', k(25, 96), 'Benzil').txt, /^600\.000/); a.match(acha('amigdalite', k(27, 96), 'Benzil').txt, /^1\.200\.000/);
+  a.equal(acha('convulsao', k(35, 130), 'Midazolam').dose, 5); a.equal(acha('convulsao', ad, 'Midazolam').txt, '10 mg (2 mL)');
+  a.equal(acha('convulsao', k(20, 72), 'Fenobarbital').dose, 400); a.equal(acha('convulsao', ad, 'Fenobarbital').dose, 1050);
+  a.equal(acha('hipoglicemia', k(10, 18), 'Glicose 10%').vol, 50);
+  a.equal(acha('anemia', k(30, 108), 'Sulfato').dose, 60); a.match(acha('anemia', ad, 'Sulfato').txt, /^120 mg/);
+  a.match(acha('asma', k(10, 18), 'Ipra').txt, /^10 gotas/); a.match(acha('asma', k(31, 120), 'Ipra').txt, /^40 gotas/);
+  a.equal(acha('intoxicacao', k(30, 108), 'Atropina').dose, 1);
+  a.equal(acha('celulite', k(20, 72), 'Cefalexina').txt, '500 mg = 10 mL'); a.match(acha('celulite', ad, 'Cefalexina').txt, /^1 g/);
+  a.match(C('ferimento').calc(ad)[0], /2,8 L a 5,6 L/);
+});
+test('toda doença cita ao menos um documento lido; nenhuma fonte sobra', () => {
+  M.COND.forEach(c => a.ok(c.fo.some(f => M.FONTES[f].lido && f !== 'rename'), c.id));
+  const usadas = new Set(M.COND.flatMap(c => c.fo)); Object.keys(M.FONTES).forEach(f => a.ok(usadas.has(f), f));
+});

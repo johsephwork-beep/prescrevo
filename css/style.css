@@ -61,3 +61,4 @@ footer{border-top:1px solid var(--lin);padding-block:18px 40px;color:var(--sub);
 @media(min-width:821px){.voltar{display:none}}
 @media(max-width:600px){.epi{grid-template-columns:1fr}thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--lin)}td{display:block;border:0;padding:1px 0}td:first-child{font-weight:600}}
 @media print{body>*:not(#papel){display:none!important}#papel{display:block;white-space:pre-wrap;font:12pt/1.6 Archivo,Arial,sans-serif;color:#000;margin:0}}
+.cab button{flex-shrink:0}
