@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Prescrevo</title>
+<meta name="claude:search" content="Prescrições padrão para pronto-socorro e unidade básica de saúde no Brasil, com foco em Sergipe. O médico informa peso, idade e sexo, escolhe a doença e recebe a dose calculada, a diluição e o texto da receita para copiar. Tem calculadoras de infusão, gotejamento e função renal. Bulário de plantão, guia de doses.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prescrições padrão para pronto-socorro e UBS, com dose por peso e diluição. Foco em Sergipe.">
+<meta name="theme-color" content="#0a3d5c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<header id="topo">
+  <div class="linha"><a href="#inicio" class="marca">Prescrevo</a>
+    <nav aria-label="Seções"><a href="#inicio">Prescrições</a><a href="#calculadoras">Calculadoras</a><a href="#sergipe">Sergipe</a><a href="#fontes">Fontes</a></nav></div>
+  <form id="pac" aria-label="Dados do paciente (opcional)">
+    <label>Peso (kg)<input id="peso" inputmode="decimal" autocomplete="off" placeholder="opcional"></label>
+    <label>Idade<span class="junto"><input id="idade" inputmode="decimal" autocomplete="off" placeholder="opcional"><select id="unid" aria-label="Unidade da idade"><option value="12">anos</option><option value="1">meses</option></select></span></label>
+    <label>Sexo<select id="sexo"><option value="">opcional</option><option value="F">Feminino</option><option value="M">Masculino</option></select></label>
+    <label>Tratar como<select id="modo"><option value="auto">Automático</option><option value="adulto">Adulto</option><option value="crianca">Criança</option></select></label>
+    <label class="ck" id="lgest" hidden><input type="checkbox" id="gest">Gestante</label>
+    <details id="alerg"><summary>Alergias</summary><div>
+      <label class="ck"><input type="checkbox" value="pen" id="al-pen">Penicilina</label><label class="ck"><input type="checkbox" value="cef" id="al-cef">Cefalosporina</label><label class="ck"><input type="checkbox" value="dip" id="al-dip">Dipirona</label><label class="ck"><input type="checkbox" value="aine" id="al-aine">AAS e AINE</label><label class="ck"><input type="checkbox" value="sulfa" id="al-sulfa">Sulfa</label></div></details>
+    <button type="button" id="limpar">Novo paciente</button>
+  </form>
+  <p id="resumo" role="status"></p>
+</header>
+<main>
+  <section id="v-inicio">
+    <aside>
+      <input id="busca" type="search" placeholder="Buscar doença, sintoma ou remédio" aria-label="Buscar doença, sintoma ou remédio">
+      <div class="filtros" role="group" aria-label="Filtro"><button data-f="todos" aria-pressed="true">Todas</button><button data-f="PS" aria-pressed="false">Pronto-socorro</button><button data-f="UBS" aria-pressed="false">UBS</button><button data-f="sg" aria-pressed="false">Sergipe</button><button data-f="fav" aria-pressed="false">Favoritas</button></div>
+      <div id="lista"></div>
+    </aside>
+    <article id="ficha" tabindex="-1"></article>
+  </section>
+  <section id="v-calculadoras" hidden></section>
+  <section id="v-sergipe" hidden></section>
+  <section id="v-fontes" hidden></section>
+</main>
+<footer><p>Apoio à decisão para médicos. Não substitui o julgamento clínico, a bula nem o protocolo do seu serviço. Confira dose, diluição e alergias antes de prescrever. Os dados do paciente ficam só neste aparelho, até você fechar a aba.</p></footer>
+<pre id="papel" aria-hidden="true"></pre>
+<script src="js/calculo.js"></script><script src="js/fontes.js"></script><script src="js/dados.js"></script><script src="js/sergipe.js"></script><script src="js/app.js"></script>
+</body></html>
