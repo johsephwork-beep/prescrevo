@@ -76,7 +76,7 @@ function posologia(it, p) {
     else if (P && it.fx) q = p.peso ? { txt: faixa(it.fx, p.peso) } : { txt: it.fx.map(([k, t], i) => k === 999 ? `acima disso: ${t}` : `até ${fmt(Math.round(k))} kg: ${t}`).join('; '), falta: true };
     else if (P && it.gkg) q = p.peso ? { txt: `${Math.min(it.gmx, Math.max(1, Math.round(p.peso * it.gkg)))} gotas` } : { txt: it.p, falta: true };
     else if (P && it.p) q = { txt: it.p };
-    else if (it.k) q = dosePorPeso(it, p.peso);
+    else if (it.k) q = dosePorPeso(P && it.kn && p.meses === 0 ? { ...it, k: it.kn } : it, p.peso);
   }
   if (!q && !P && p.peso && (it.fxk || (it.fxa && it.fx))) q = { txt: faixa(it.fxk || it.fx, p.peso) };
   if (!q) q = { txt: it.a || it.p || '' };
@@ -85,8 +85,10 @@ function posologia(it, p) {
   if (r.falta) r.avisos.push('Informe ' + (it.fm && P ? 'a idade' : 'o peso') + ' para calcular.');
   if (r.teto) r.avisos.push('Dose limitada ao máximo.');
   const grave = t => { r.avisos.push(t); r.nivel = 2; }, cuid = t => { r.avisos.push(t); r.nivel = Math.max(r.nivel, 1); };
-  if (P && it.mi && p.meses != null && p.meses < it.mi) grave(`Não usar com menos de ${it.mi >= 24 ? fmt(it.mi / 12) + ' anos' : it.mi + ' meses'}${it.n === 'Dipirona' && it.mi === 12 ? ' por via IV' : ''}.`);
-  if (it.pmin && p.peso && p.peso < it.pmin) grave(`Não usar com menos de ${it.pmin} kg.`);
+  const bloq = t => { grave(t); r.bloq = true; };
+  if (P && it.mi && p.meses != null && p.meses < it.mi) bloq(`Não usar com menos de ${it.mi >= 24 ? fmt(it.mi / 12) + ' anos' : it.mi + ' meses'}${it.n === 'Dipirona' && it.mi === 12 ? ' por via IV' : ''}.`);
+  if (it.pmin && p.peso && p.peso < it.pmin) bloq(`Não usar com menos de ${it.pmin} kg.`);
+  if (r.bloq) Object.assign(r, { txt: 'Não usar', freq: '', dose: null, vol: null, comp: null, falta: false }); /* sem dose à vista */
   if (p.gest && it.g === 1) grave('Contraindicado na gestação.');
   if (p.gest && it.g === 2) cuid('Gestação: avaliar risco e trimestre.');
   const al = p.alergias || [];
@@ -113,11 +115,11 @@ const INFUSOES = [
   { n: 'Norepinefrina', prep: '4 ampolas de 4 mL (16 mg de base) + 234 mL de SG 5%', c: 64, u: 'mcg', por: 'kgmin', min: .05, max: 1, ini: .1 },
   { n: 'Epinefrina', prep: '4 ampolas de 1 mL (4 mg) + 246 mL de SF 0,9%', c: 16, u: 'mcg', por: 'kgmin', min: .05, max: 1, ini: .1 },
   { n: 'Dobutamina', prep: '1 ampola de 20 mL (250 mg) + 230 mL de SG 5%', c: 1000, u: 'mcg', por: 'kgmin', min: 2, max: 20, ini: 5 },
-  { n: 'Vasopressina', prep: '1 ampola de 1 mL (20 UI) + 99 mL de SF 0,9%', c: .2, u: 'UI', por: 'min', min: .01, max: .04, ini: .03 },
+  { n: 'Vasopressina', prep: '1 ampola de 1 mL (20 UI) + 99 mL de SF 0,9%', c: .2, u: 'UI', por: 'min', min: .01, max: .04, ini: .03, fo: ['fdavas', 'ssc'] },
   { n: 'Nitroprussiato de sódio', prep: '1 ampola de 2 mL (50 mg) + 248 mL de SG 5%, proteger da luz', c: 200, u: 'mcg', por: 'kgmin', min: .25, max: 10, ini: .5 },
   { n: 'Nitroglicerina', prep: '1 ampola de 10 mL (50 mg) + 240 mL de SG 5%, frasco sem PVC', c: 200, u: 'mcg', por: 'min', min: 5, max: 200, ini: 10 },
-  { n: 'Midazolam', prep: '3 ampolas de 10 mL (150 mg) + 120 mL de SF 0,9%', c: 1, u: 'mg', por: 'kgh', min: .02, max: .2, ini: .05 },
-  { n: 'Fentanila', prep: '50 mL a 50 mcg/mL (2.500 mcg) + 200 mL de SF 0,9%', c: 10, u: 'mcg', por: 'kgh', min: .7, max: 5, ini: 1 },
+  { n: 'Midazolam', prep: '3 ampolas de 10 mL (150 mg) + 120 mL de SF 0,9%', c: 1, u: 'mg', por: 'kgh', min: .02, max: .1, ini: .05, fo: ['sedms'] },
+  { n: 'Fentanila', prep: '50 mL a 50 mcg/mL (2.500 mcg) + 200 mL de SF 0,9%', c: 10, u: 'mcg', por: 'kgh', min: .7, max: 10, ini: 1, fo: ['sedms'] },
   { n: 'Insulina regular', prep: '100 UI (1 mL) + 99 mL de SF 0,9%', c: 1, u: 'UI', por: 'kgh', min: .02, max: .14, ini: .1 }
 ];
 const uniInf = i => `${i.u}/${i.por === 'min' ? 'min' : i.por === 'kgmin' ? 'kg/min' : 'kg/h'}`;

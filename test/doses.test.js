@@ -84,5 +84,18 @@ test('correções após conferência nas fontes', () => {
 });
 test('toda doença cita ao menos um documento lido; nenhuma fonte sobra', () => {
   M.COND.forEach(c => a.ok(c.fo.some(f => M.FONTES[f].lido && f !== 'rename'), c.id));
-  const usadas = new Set(M.COND.flatMap(c => c.fo)); Object.keys(M.FONTES).forEach(f => a.ok(usadas.has(f), f));
+  const usadas = new Set([...M.COND, ...M.INFUSOES].flatMap(c => c.fo || [])); Object.keys(M.FONTES).forEach(f => a.ok(usadas.has(f), f));
+});
+
+test('item proibido por idade ou peso não mostra dose', () => {
+  for (const [peso, meses] of [[3.3, 0], [5, 2], [8, 8], [12, 24]]) for (const c of M.COND) for (const g of M.itensPara(c, pac({ peso, meses }))) for (const { it, r } of g.itens)
+    if (it.mi > meses || it.pmin > peso) { a.equal(r.txt, 'Não usar', c.id + it.n); a.equal(r.freq, ''); a.equal(r.nivel, 2); a.ok(r.bloq); }
+  a.match(acha('escabiose', pac({ peso: 20, meses: 72 }), 'Ivermectina').txt, /^½/);
+});
+test('segunda conferência nas fontes', () => {
+  const ad = pac({ peso: 70, meses: 480 });
+  a.equal(acha('hipoglicemia', pac({ peso: 3, meses: 0 }), 'Glicose 10%').vol, 6); a.equal(acha('hipoglicemia', pac({ peso: 4, meses: 1 }), 'Glicose 10%').vol, 20);
+  for (const [kg, mg] of [[59, 30], [60, 35], [69.9, 35], [70, 40], [80, 45], [90, 50], [120, 50]]) a.match(acha('sca', pac({ peso: kg, meses: 600 }), 'Tenecteplase').txt, new RegExp('^' + mg));
+  a.match(C('sepse').calc(pac({ peso: 70, meses: 800 }))[1], /60 a 65/); a.match(C('sepse').calc(ad)[1], /65 mmHg/);
+  a.equal(M.INFUSOES.find(x => x.n === 'Midazolam').max, .1);
 });

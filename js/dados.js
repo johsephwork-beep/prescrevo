@@ -6,6 +6,7 @@
    f: frequência   fp: frequência em criança  dur: duração   se: condição de uso
    dil: preparo    obs: observação            fx: faixas de peso [[até kg, texto]]
    kg: 1 = calcula por peso também no adulto  w: 'A' só adulto / 'P' só criança
+   kn: dose por kg no recém-nascido (idade 0)
    mi: idade mínima em meses                  g: 1 contraindicado na gestação / 2 cautela
    al: 'pen' | 'aine' | 'dip' | 'sulfa' (alergia)   alt: 1 = alternativa, vem desmarcada
    Por doença: fo = fontes; nv = o que ainda não foi conferido em documento lido */
@@ -72,19 +73,19 @@ const COND = [
   rx: [{ t: 'Consciente', i: [I('Glicose oral', '15 g', 'VO', { a: '1 colher de sopa de açúcar em água ou 150 mL de suco', p: '0,3 g/kg (até 15 g) de açúcar em água', f: 'repetir a cada 15 min se < 70 mg/dL' })] },
    { t: 'Rebaixamento ou sem via oral', i: [
     I('Glicose 50%', 'ampola de 10 mL (5 g)', 'IV', { w: 'A', a: '40 mL (4 ampolas = 20 g)', f: 'em 2 a 3 min; repetir se necessário', dil: 'Pode ir sem diluir em veia calibrosa, ou em 100 mL de SF 0,9%.' }),
-    I('Glicose 10%', '100 mg/mL', 'IV', { w: 'P', k: 5, u: 'mL', mx: 200, f: 'lento, em 5 a 10 min; repetir se necessário', obs: '5 mL/kg = 0,5 g/kg. Recém-nascido: 2 mL/kg. Repetir a glicemia em 15 min.', dil: 'A partir da G50%: 1 parte de G50% + 4 partes de água destilada = G10%.' }),
+    I('Glicose 10%', '100 mg/mL', 'IV', { w: 'P', k: 5, kn: 2, u: 'mL', mx: 200, f: 'lento, em 5 a 10 min; repetir se necessário', obs: '5 mL/kg = 0,5 g/kg. Recém-nascido: 2 mL/kg. Repetir a glicemia em 15 min.', dil: 'A partir da G50%: 1 parte de G50% + 4 partes de água destilada = G10%.' }),
     I('Tiamina', '100 mg/mL, ampola de 1 mL', 'IM', { w: 'A', a: '100 mg (1 mL)', f: 'antes da glicose', se: 'se etilista, hepatopata ou desnutrido', dil: 'Sem diluir. Não atrasar a glicose por causa da tiamina.', alt: 1 }) ] }],
-  ori: ['Repetir glicemia em 15 min e oferecer refeição.', 'Rever dose de insulina ou sulfonilureia antes da alta.'], fo: ['samu', 'sepseh'], nv: 'glicose oral' },
+  ori: ['Repetir glicemia em 15 min e oferecer refeição.', 'Rever dose de insulina ou sulfonilureia antes da alta.'], fo: ['samu', 'sepseh', 'msd'], nv: 'glicose oral na criança (0,3 g/kg)' },
 { id: 'sepse', n: 'Sepse e choque séptico', cid: 'A41.9', s: ['PS'], cat: 'Emergência', busca: 'choque septico infeccao grave',
   al: ['Triar com NEWS, MEWS ou SIRS (qSOFA isolado não é recomendado).', 'Colher lactato e culturas sem atrasar o antibiótico.', 'Provável sepse ou choque: antibiótico em até 1 h.'],
-  calc: p => p.ped ? [`Cristaloide: ${V(p, 10)} em 5 a 20 min; reavaliar a cada etapa (até 40 a 60 mL/kg na 1ª hora, com UTI disponível).`, 'Parar o volume se surgirem crepitações ou hepatomegalia.'] : [`Cristaloide (Ringer de preferência): ${V(p, 30)} nas primeiras 3 h, com reavaliação frequente.`, 'Meta de PAM: 65 mmHg.'],
+  calc: p => p.ped ? [`Cristaloide: ${V(p, 10)} em 5 a 20 min; reavaliar a cada etapa (até 40 a 60 mL/kg na 1ª hora, com UTI disponível).`, 'Parar o volume se surgirem crepitações ou hepatomegalia.'] : [`Cristaloide (Ringer de preferência): ${V(p, 30)} nas primeiras 3 h, com reavaliação frequente.`, p.meses >= 780 ? 'Meta de PAM: 60 a 65 mmHg (≥ 65 anos, SSC 2026).' : 'Meta de PAM: 65 mmHg (≥ 65 anos: 60 a 65).'],
   rx: [{ t: 'Antibiótico empírico (foco comunitário, ajustar ao foco)', i: [
     ceft({ a: '2 g', k: 100, mx: 2000 }),
     I('Clindamicina', '150 mg/mL, ampola de 4 mL (600 mg)', 'IV', { a: '600 mg (4 mL)', k: 40, dia: 4, mx: 600, c: 150, f: 'de 6/6 h', se: 'associar se foco de pele, aspirativo ou toxina', dil: 'Diluir em 100 mL de SF 0,9%, em 30 min.', alt: 1 }),
     I('Metronidazol', '5 mg/mL, bolsa de 100 mL (500 mg)', 'IV', { a: '500 mg (1 bolsa)', k: 30, dia: 3, mx: 500, c: 5, f: 'de 8/8 h', se: 'associar se foco abdominal', dil: 'Pronto para uso, em 30 a 60 min.', alt: 1 }) ] },
    { t: 'Vasopressor (se PAM < 65 mmHg; pode iniciar em veia periférica)', p: 'A', i: [
-    I('Norepinefrina', '2 mg/mL de hemitartarato (= 1 mg/mL de base), ampola de 4 mL', 'IV contínuo', { a: 'iniciar 0,1 mcg/kg/min', f: 'titular para PAM ≥ 65 mmHg', dil: '4 ampolas (16 mL) + 234 mL de SG 5% = 64 mcg/mL. Vazão em mL/h na aba Calculadoras.' }) ] }],
-  ori: ['Internar em UTI ou transferir após estabilização.', 'Reavaliar lactato em 2 a 4 h se inicial > 2 mmol/L.'], fo: ['sepseh', 'diluh', 'atbh', 'ssc'], nv: 'norepinefrina: dose inicial no adulto; metas do adulto (lidas em resumo da SSC)' },
+    I('Norepinefrina', '2 mg/mL de hemitartarato (= 1 mg/mL de base), ampola de 4 mL', 'IV contínuo', { a: 'iniciar 0,1 mcg/kg/min', f: 'titular pela meta de PAM', dil: '4 ampolas (16 mL) + 234 mL de SG 5% = 64 mcg/mL. Vazão em mL/h na aba Calculadoras.', obs: 'Ao chegar a 0,25 a 0,5 mcg/kg/min, associar vasopressina 0,03 UI/min.' }) ] }],
+  ori: ['Internar em UTI ou transferir após estabilização.', 'Reavaliar lactato em 2 a 4 h se inicial > 2 mmol/L.'], fo: ['sepseh', 'diluh', 'atbh', 'ssc', 'ssc26'], nv: 'norepinefrina: dose inicial no adulto' },
 { id: 'iot', n: 'Intubação em sequência rápida', cid: '', s: ['PS'], cat: 'Emergência', busca: 'iot tubo via aerea sedacao',
   al: ['Pré-oxigenar por 3 a 5 min. Corrigir hipotensão antes.', 'Tubo: mulher 7,0 a 7,5; homem 8,0 a 8,5; criança com cuff = idade/4 + 3,5.'],
   rx: [{ t: 'Indução (escolher uma)', i: [
@@ -94,7 +95,7 @@ const COND = [
    { t: 'Bloqueio neuromuscular (escolher um)', i: [
     I('Succinilcolina', 'pó, frasco de 100 mg', 'IV', { k: 1.5, c: 10, kg: 1, mx: 150, f: 'dose única', dil: '100 mg + 10 mL de SF 0,9% = 10 mg/mL.', obs: 'Contraindicada em hipercalemia, queimadura ou esmagamento > 24 h, miopatia, hipertermia maligna. Lactente: 2 mg/kg.' }),
     I('Rocurônio', '10 mg/mL, ampola de 5 mL', 'IV', { k: 1.2, c: 10, kg: 1, f: 'dose única', dil: 'Sem diluir.', alt: 1 }) ] }],
-  ori: ['Confirmar com capnografia. Iniciar sedoanalgesia contínua (ver Calculadoras).'], fo: ['isr', 'samu'], nv: 'dose reduzida de cetamina no choque' },
+  ori: ['Confirmar com capnografia. Iniciar sedoanalgesia contínua (ver Calculadoras).'], fo: ['isr', 'samu', 'ceta'] },
 { id: 'intoxicacao', n: 'Intoxicação exógena', cid: 'T50.9', s: ['PS'], cat: 'Emergência', sg: 1, busca: 'veneno chumbinho organofosforado opioide benzodiazepinico paracetamol',
   al: ['Disque-Intoxicação: 0800 722 6001. Referência estadual: CIATox no HUSE.', 'Não provocar vômito. Lavagem gástrica só até 1 h e em casos selecionados.', 'Tentativa de autoextermínio: vigilância contínua, avaliação de saúde mental e notificação.'],
   rx: [{ t: 'Descontaminação', i: [I('Carvão ativado', 'pó', 'VO ou SNG', { k: 1, u: 'g', kg: 1, mx: 50, f: 'dose única, até 1 h da ingestão', dil: 'Diluir cada 10 g em 80 mL de água ou SF.', obs: 'Não usar em cáusticos, hidrocarbonetos, metais, álcool ou via aérea desprotegida.' })] },
@@ -107,10 +108,10 @@ const COND = [
 { id: 'agitacao', n: 'Agitação psicomotora', cid: 'R45.1', s: ['PS'], cat: 'Emergência', busca: 'surto psicotico delirium contencao',
   al: ['Afastar hipoglicemia, hipóxia, sepse, AVC, abstinência e intoxicação.', 'Tentar contenção verbal primeiro.'],
   rx: [{ t: 'Tranquilização rápida', p: 'A', i: [
-    I('Haloperidol', '5 mg/mL, ampola de 1 mL', 'IM', { a: '5 mg (1 ampola)', f: 'repetir após 30 min se necessário', dil: 'Sem diluir.', obs: 'Prolonga o QT. No idoso: 1 a 2,5 mg.', g: 2 }),
+    I('Haloperidol', '5 mg/mL, ampola de 1 mL', 'IM', { a: '2,5 a 5 mg (½ a 1 ampola)', f: 'repetir após 30 min se necessário', dil: 'Sem diluir.', obs: 'Máximo de 30 mg em 24 h. Prolonga o QT. No idoso: 1 a 2,5 mg.', g: 2 }),
     I('Prometazina', '25 mg/mL, ampola de 2 mL (50 mg)', 'IM profundo', { a: '25 a 50 mg (1 a 2 mL)', f: 'junto com o haloperidol', dil: 'Sem diluir, em outra seringa.', obs: 'Evitar no idoso.' }),
     I('Midazolam', '5 mg/mL, ampola de 3 mL (15 mg)', 'IM', { a: '5 a 10 mg (1 a 2 mL)', f: 'dose única', se: 'alternativa; preferir se abstinência alcoólica ou estimulante', obs: 'Vigiar respiração. Evitar se intoxicação alcoólica.', alt: 1, g: 2 }) ] }],
-  ori: ['Contenção mecânica só pelo menor tempo, com registro e reavaliação a cada 30 min.', 'Distonia aguda: biperideno 5 mg/mL, 1 ampola IM ou IV lento.'], fo: ['samu'], nv: 'midazolam IM; haloperidol no idoso' },
+  ori: ['Contenção mecânica só pelo menor tempo, com registro e reavaliação a cada 30 min.', 'Distonia aguda: biperideno 5 mg/mL, 1 ampola IM ou IV lento.'], fo: ['samu', 'agit'], nv: 'haloperidol no idoso' },
 
 /* ================= ARBOVIROSES E REGIÃO ================= */
 { id: 'dengue', n: 'Dengue', cid: 'A90', s: ['PS', 'UBS'], cat: 'Arboviroses e endêmicas', sg: 1, busca: 'arbovirose febre denv plaqueta hidratacao',
@@ -195,9 +196,9 @@ const COND = [
 { id: 'larva', n: 'Larva migrans cutânea', cid: 'B76.9', s: ['UBS', 'PS'], cat: 'Pele', sg: 1, busca: 'bicho geografico praia areia',
   al: ['Lesão serpiginosa e pruriginosa, comum após contato com areia de praia.'],
   rx: [{ t: 'Escolher um', i: [
-    I('Albendazol', 'comprimido de 400 mg ou suspensão 40 mg/mL (10 mL)', 'VO', { a: '400 mg', p: '400 mg (10 mL)', f: '1x/dia', dur: 'por 3 dias', mi: 24, g: 1 }),
+    I('Albendazol', 'comprimido de 400 mg ou suspensão 40 mg/mL (10 mL)', 'VO', { a: '400 mg', p: '400 mg (10 mL)', f: '1x/dia', dur: 'por 3 dias', mi: 24, g: 1, obs: 'A diretriz alemã usa 800 mg/dia por 3 dias e prefere a ivermectina.' }),
     I('Ivermectina', 'comprimido de 6 mg', 'VO', { k: .2, cp: 6, kg: 1, f: 'dose única', mi: 60, pmin: 15, g: 1, alt: 1 }) ] }],
-  ori: ['Andar calçado e usar toalha ou cadeira na areia. Vermifugar cães e gatos.'], fo: ['msd', 'bula'], nv: 'albendazol e ivermectina: o Manual MSD confirma os fármacos, não a dose' },
+  ori: ['Andar calçado e usar toalha ou cadeira na areia. Vermifugar cães e gatos.'], fo: ['msd', 'larvar'], nv: 'albendazol 400 mg (a fonte lida usa 800 mg)' },
 { id: 'tuberculose', ci: 120, n: 'Tuberculose', cid: 'A15', s: ['UBS'], cat: 'Arboviroses e endêmicas', sg: 1, busca: 'tosse 3 semanas rhze bk',
   al: ['Tosse ≥ 3 semanas: TRM-TB ou baciloscopia. Testar HIV em todos.', 'Notificar e avaliar contatos.', 'Meningite tuberculosa ou osteoarticular: esquema de 12 meses.'],
   rx: [{ t: 'Fase intensiva (2 meses), ≥ 10 anos', i: [I('RHZE', '150/75/400/275 mg, comprimido', 'VO', { a: '20 a 35 kg: 2 comp; 36 a 50 kg: 3; 51 a 70 kg: 4; > 70 kg: 5', fxk: [[19.9, 'peso < 20 kg: esquema pediátrico'], [35.9, '2 comprimidos'], [50.9, '3 comprimidos'], [70, '4 comprimidos'], [999, '5 comprimidos']], w: 'A', f: '1x/dia, em jejum', dur: 'por 2 meses' })] },
@@ -245,7 +246,7 @@ const COND = [
 { id: 'otite-externa', n: 'Otite externa', cid: 'H60', s: ['UBS', 'PS'], cat: 'Respiratório', busca: 'ouvido piscina praia nadador',
   al: ['Diabético ou imunossuprimido com dor intensa: otite externa maligna, encaminhar.'],
   rx: [{ t: 'Tratamento', i: [I('Ciprofloxacino + hidrocortisona', '2 mg/mL + 10 mg/mL, gotas otológicas', 'otológica', { a: '3 gotas no ouvido afetado', p: '3 gotas no ouvido afetado', f: 'de 12/12 h', dur: 'por 7 dias', mi: 12, obs: 'Não usar se houver perfuração do tímpano.' }), dip(), ibu({ alt: 1 })] }],
-  ori: ['Não molhar o ouvido nem usar cotonete por 10 dias.'], fo: ['msd', 'cab', 'bula'], nv: 'ciprofloxacino + hidrocortisona: número de gotas' },
+  ori: ['Não molhar o ouvido nem usar cotonete por 10 dias.'], fo: ['msd', 'cab', 'fdacip'] },
 { id: 'asma', n: 'Crise de asma', cid: 'J45.9 / J46', s: ['PS', 'UBS'], cat: 'Respiratório', busca: 'broncoespasmo sibilo bombinha',
   al: ['Grave: fala palavras, FR > 30, FC > 120, SpO₂ < 90%, uso de musculatura acessória.', 'Iminência de parada: sonolência, confusão, tórax silencioso.', 'Alvo de SpO₂: 93 a 95% (criança: 94 a 98%).'],
   rx: [{ t: '1ª hora', i: [
@@ -264,10 +265,10 @@ const COND = [
   al: ['Alvo de SpO₂: 88 a 92%.', 'pH ≤ 7,35 com PaCO₂ > 45: VNI.', 'Antibiótico se escarro purulento com mais dispneia ou volume, ou se houver VNI/IOT.'],
   rx: [{ t: 'Tratamento', p: 'A', i: [
     I('Salbutamol spray', '100 mcg/jato', 'inalatória com espaçador', { a: '4 jatos (400 mcg)', f: 'a cada 20 min na 1ª hora, depois de 4/4 a 6/6 h' }),
-    I('Ipratrópio', '0,25 mg/mL (gotas)', 'nebulização', { a: '40 gotas (0,5 mg)', f: 'a cada 20 min na 1ª hora, depois de 6/6 h', dil: 'Em 3 a 5 mL de SF 0,9%; preferir ar comprimido e O₂ por cateter.' }),
+    I('Ipratrópio', '0,25 mg/mL (gotas)', 'nebulização', { a: '40 gotas (0,5 mg)', f: 'a cada 20 min na 1ª hora, depois de 4/4 a 6/6 h', dil: 'Completar com SF 0,9% até 3 a 4 mL; preferir ar comprimido e O₂ por cateter.' }),
     pred({ a: '40 mg de prednisona' }),
     clav({ dur: 'por 5 dias', se: 'se indicação de antibiótico', alt: 1 }), azi({ dur: 'por 3 a 5 dias', se: 'alternativa', alt: 1 }) ] }],
-  ori: ['Parar de fumar. Vacinas de influenza, pneumococo e covid-19.', 'Retorno em até 7 dias.'], fo: ['dpoc', 'anvisa', 'gold'], nv: 'ipratrópio em nebulização; duração dos antibióticos' },
+  ori: ['Parar de fumar. Vacinas de influenza, pneumococo e covid-19.', 'Retorno em até 7 dias.'], fo: ['dpoc', 'anvisa', 'gold'], nv: 'duração dos antibióticos' },
 { id: 'pac', n: 'Pneumonia adquirida na comunidade', cid: 'J18.9', s: ['PS', 'UBS'], cat: 'Respiratório', busca: 'pneumonia tosse febre taquipneia',
   al: ['Adulto, CURB-65: confusão, ureia > 50 mg/dL, FR ≥ 30, PAS < 90 ou PAD ≤ 60, idade ≥ 65. 0 a 1: casa; 2: observar ou internar; ≥ 3: internar.', 'Criança, taquipneia: < 2 meses, ≥ 60; 2 a 11 meses, ≥ 50; 1 a 4 anos, ≥ 40 irpm.', 'Internar criança: < 2 meses, SpO₂ < 92%, tiragem, recusa de líquidos, convulsão.'],
   rx: [{ t: 'Casa, sem comorbidade', i: [amox({ a: '1 g (2 cápsulas)', dur: 'por 7 dias', obs: 'Adulto: 1 g cobre pneumococo menos sensível (CAB 28); SBPT e Anvisa listam 500 mg de 8/8 h. Criança: reavaliar em 48 h.' }), azi({ alt: 1, se: 'se suspeita de atípico ou alergia à penicilina' }), dip()] },
@@ -312,7 +313,7 @@ const COND = [
   al: ['Ascaridíase com vômitos e distensão: pensar em suboclusão.'],
   rx: [{ t: 'Helmintos', i: [I('Albendazol', 'comprimido de 400 mg ou suspensão 40 mg/mL (10 mL)', 'VO', { a: '400 mg', p: '400 mg (10 mL)', f: 'dose única', mi: 12, g: 1, obs: 'De 1 a 2 anos: 200 mg (5 mL). Estrongiloides: por 3 dias, ou ivermectina. Oxiúro: repetir em 14 dias.' })] },
    { t: 'Giardíase ou amebíase', i: [I('Metronidazol', '40 mg/mL, suspensão (adulto: comprimido 250 mg)', 'VO', { a: 'giardíase: 250 mg de 8/8 h por 5 a 7 dias; amebíase: 500 a 750 mg de 8/8 h por 7 a 10 dias', k: 15, dia: 3, mx: 250, c: 40, f: '', fp: 'de 8/8 h por 5 dias (amebíase: 35 a 50 mg/kg/dia por 7 a 10 dias)', alt: 1, g: 2, obs: 'Sem álcool durante o uso e até 24 h depois.' })] }],
-  ori: ['Lavar mãos e alimentos, água filtrada, andar calçado.'], fo: ['bolso', 'diar', 'ist'], nv: 'albendazol de 1 a 2 anos; repetição no oxiúro' },
+  ori: ['Lavar mãos e alimentos, água filtrada, andar calçado.'], fo: ['bolso', 'diar', 'ist', 'msd'], nv: 'albendazol de 1 a 2 anos' },
 { id: 'gastrite', n: 'Dispepsia, gastrite e refluxo', cid: 'K29 / K21', s: ['PS', 'UBS'], cat: 'Digestivo', busca: 'azia queimacao estomago epigastralgia h pylori',
   al: ['Dor epigástrica em > 40 anos ou com fator de risco: fazer ECG.', 'Endoscopia: perda de peso, disfagia, anemia, sangramento, ou início após os 40 a 45 anos.'],
   rx: [{ t: 'No pronto-socorro', p: 'A', i: [
@@ -332,7 +333,7 @@ const COND = [
   rx: [{ t: 'Tratamento', i: [
     I('Lactulose', '667 mg/mL, xarope', 'VO', { a: '15 a 30 mL', k: 1, u: 'mL', mx: 30, f: '1x/dia, ajustar pelo efeito', mi: 6 }),
     I('Polietilenoglicol sem eletrólitos', 'pó', 'VO', { a: '17 g em 200 mL de água', k: .5, u: 'g', mx: 17, f: '1x/dia', se: 'alternativa (1ª escolha na criança, se disponível)', mi: 24, alt: 1 }) ] }],
-  ori: ['Mais água, fibras e atividade física; sentar no vaso após as refeições.'], fo: ['dosesh', 'sbp', 'bula'], nv: 'lactulose na criança; polietilenoglicol de manutenção' },
+  ori: ['Mais água, fibras e atividade física; sentar no vaso após as refeições.'], fo: ['dosesh', 'espghan'] },
 { id: 'hemorroida', n: 'Hemorroida e fissura anal', cid: 'K64 / K60', s: ['UBS', 'PS'], cat: 'Digestivo', busca: 'sangramento anal',
   al: ['Sangramento em > 45 anos: colonoscopia.', 'Trombose com < 72 h e dor intensa: avaliar cirurgia.'],
   rx: [{ t: 'Tratamento', p: 'A', i: [I('Lidocaína + hidrocortisona', 'pomada retal', 'tópica', { a: 'aplicar fina camada', f: '2 a 3x/dia', dur: 'por até 7 dias' }), I('Lactulose', '667 mg/mL, xarope', 'VO', { a: '15 mL', f: '1x/dia' }), dip()] }],
@@ -378,27 +379,27 @@ const COND = [
     I('Atorvastatina', 'comprimido de 40 e 80 mg', 'VO', { a: '80 mg', f: '1x/dia', g: 1 }), morf({ se: 'se dor refratária', alt: 1 }) ] },
    { t: 'Trombólise (supra, sem contraindicação)', p: 'A', i: [
     I('Tenecteplase', 'frasco de 40 ou 50 mg (5 mg/mL)', 'IV em bolus', { a: '< 60 kg: 30 mg; 60 a 69: 35; 70 a 79: 40; 80 a 89: 45; ≥ 90 kg: 50 mg', fxk: [[59.9, '30 mg (6 mL)'], [69.9, '35 mg (7 mL)'], [79.9, '40 mg (8 mL)'], [89.9, '45 mg (9 mL)'], [999, '50 mg (10 mL)']], f: 'dose única em 5 a 10 s', dil: 'Só com o diluente próprio. Lavar o acesso com SF antes e depois (incompatível com glicose).', obs: '> 75 anos: metade da dose.', alt: 1 }) ] }],
-  ori: ['Betabloqueador oral em 24 h se não houver IC, choque ou bloqueio.', 'Transferir para hemodinâmica após a trombólise (2 a 24 h; imediata se falha).'], fo: ['sca', 'samu', 'msd', 'bula'], nv: 'tenecteplase: faixas de peso; atorvastatina 80 mg' },
+  ori: ['Betabloqueador oral em 24 h se não houver IC, choque ou bloqueio.', 'Transferir para hemodinâmica após a trombólise (2 a 24 h; imediata se falha).'], fo: ['sca', 'samu', 'msd', 'fdatnk'], nv: 'atorvastatina 80 mg' },
 { id: 'avc', n: 'AVC isquêmico agudo', cid: 'I63.9', s: ['PS'], cat: 'Cardiovascular e metabólico', busca: 'derrame trombolise alteplase nihss',
   al: ['Glicemia, hora do início (último visto bem) e TC sem contraste em até 25 min.', 'Trombólise até 4,5 h; trombectomia até 24 h em casos selecionados.', 'PA para trombolisar: < 185/110; manter < 180/105 por 24 h. Sem trombólise: tratar só se ≥ 220/120 (reduzir 15% em 24 h).'],
   rx: [{ t: 'Trombólise', p: 'A', i: [I('Alteplase', 'frasco de 50 mg/50 mL (1 mg/mL)', 'IV', { a: '0,9 mg/kg', k: .9, c: 1, kg: 1, mx: 90, f: '10% em bolus de 1 min e 90% em 60 min', dil: 'Reconstituir com o diluente próprio (1 mg/mL). Não agitar.', obs: 'Sem antiagregante ou anticoagulante por 24 h.', alt: 1 })] },
-   { t: 'Sem trombólise', p: 'A', i: [I('AAS', 'comprimido de 100 mg', 'VO ou SNG', { a: '300 mg', f: 'dose única; depois 100 mg/dia', se: 'após TC sem sangue e teste de deglutição', al: 'aine' }),
+   { t: 'Sem trombólise', p: 'A', i: [I('AAS', 'comprimido de 100 mg', 'VO ou SNG', { a: '300 mg', f: 'dose única; depois 100 a 300 mg/dia', se: 'após TC sem sangue e teste de deglutição', al: 'aine' }),
     I('Clopidogrel', 'comprimido de 75 mg', 'VO', { a: '300 mg', f: 'ataque; depois 75 mg/dia por 21 dias', se: 'associar se AIT de alto risco ou AVC leve (NIHSS ≤ 3)', alt: 1 }), I('Atorvastatina', 'comprimido de 40 mg', 'VO', { a: '40 a 80 mg', f: '1x/dia', g: 1 })] }],
-  ori: ['Jejum até avaliar a deglutição. Glicemia de 140 a 180. Tratar febre.', 'Transferir para unidade de AVC.'], fo: ['has', 'msd', 'bula'], nv: 'AAS e clopidogrel; atorvastatina' },
+  ori: ['Jejum até avaliar a deglutição. Glicemia de 140 a 180. Tratar febre.', 'Transferir para unidade de AVC.'], fo: ['has', 'msd', 'avcms', 'dapt'], nv: 'dose da atorvastatina' },
 { id: 'eap', n: 'Insuficiência cardíaca descompensada e EAP', cid: 'I50.9 / J81', s: ['PS'], cat: 'Cardiovascular e metabólico', busca: 'edema agudo pulmao congestao dispneia',
   al: ['Sentar o paciente. VNI (CPAP 5 a 10 cmH₂O) se desconforto.', 'Procurar causa: SCA, arritmia, crise hipertensiva, infecção, má adesão.'],
   rx: [{ t: 'Quente e congesto', p: 'A', i: [
-    I('Furosemida', '10 mg/mL, ampola de 2 mL (20 mg)', 'IV', { a: '40 mg (2 ampolas); se já usa, 1 a 2,5x a dose oral diária', f: 'repetir em 30 a 60 min conforme diurese', dil: 'Sem diluir, em 1 a 2 min.' }),
-    I('Nitroglicerina', '5 mg/mL, ampola de 10 mL (50 mg)', 'IV contínuo', { a: 'iniciar 5 a 10 mcg/min', f: 'aumentar a cada 5 min', se: 'se PAS > 110 mmHg', dil: '1 ampola + 240 mL de SG 5% = 200 mcg/mL.' }),
+    I('Furosemida', '10 mg/mL, ampola de 2 mL (20 mg)', 'IV', { a: '40 mg (2 ampolas); se já usa, 1 a 2x a dose oral diária total', f: 'dobrar a dose se a diurese for insuficiente', dil: 'Sem diluir, em 1 a 2 min.' }),
+    I('Nitroglicerina', '5 mg/mL, ampola de 10 mL (50 mg)', 'IV contínuo', { a: 'iniciar 5 a 10 mcg/min', f: 'aumentar 5 mcg/min a cada 3 a 5 min (acima de 20, de 10 em 10)', se: 'se PAS > 110 mmHg', dil: '1 ampola + 240 mL de SG 5% = 200 mcg/mL.' }),
     morf({ a: '2 mg', se: 'só se muita ansiedade ou dor; não usar de rotina', alt: 1 }) ] },
    { t: 'Frio (má perfusão, PAS < 90)', p: 'A', i: [I('Dobutamina', '12,5 mg/mL, ampola de 20 mL (250 mg)', 'IV contínuo', { a: 'iniciar 2,5 mcg/kg/min (até 20)', f: 'titular', dil: '1 ampola + 230 mL de SG 5% ou SF 0,9% = 1 mg/mL.', alt: 1 })] }],
-  ori: ['Meta de diurese: > 100 a 150 mL/h nas primeiras 6 h.', 'Na alta: reduzir sal, pesar todo dia, retorno em 7 dias.'], fo: ['samu', 'diluh', 'has', 'sbc'], nv: 'nitroglicerina: titulação; furosemida em quem já usa' },
+  ori: ['Meta de diurese: > 100 a 150 mL/h nas primeiras 6 h.', 'Na alta: reduzir sal, pesar todo dia, retorno em 7 dias.'], fo: ['samu', 'diluh', 'has', 'icbr', 'fdantg'] },
 { id: 'taquiarritmia', n: 'Taquiarritmias', cid: 'I47 / I48', s: ['PS'], cat: 'Cardiovascular e metabólico', busca: 'tsv fibrilacao atrial fa taquicardia supraventricular',
   al: ['Instável (hipotensão, dor torácica, dispneia, síncope): cardioversão sincronizada. TSV e flutter: 50 a 100 J; FA: 120 a 200 J; TV: 100 J. Criança: 0,5 a 1 J/kg.', 'Fibrilação atrial > 48 h ou sem data: anticoagular antes de reverter.'],
   rx: [{ t: 'TSV estável (QRS estreito, regular)', i: [I('Adenosina', '3 mg/mL, ampola de 2 mL (6 mg)', 'IV em bolus', { a: '6 mg (1 ampola); se falhar, 12 mg (2 ampolas), até 2x', k: .1, mx: 6, c: 3, f: 'bolus rápido + flush de 20 mL', fp: 'bolus rápido + flush de 5 a 10 mL; 2ª dose 0,2 mg/kg (máx. 12 mg)', dil: 'Sem diluir, em veia proximal. Fazer manobra vagal antes.', obs: 'Contraindicada na asma grave.' })] },
    { t: 'FA de alta resposta estável: controle de FC', p: 'A', i: [I('Metoprolol', '1 mg/mL, ampola de 5 mL', 'IV lento', { a: '5 mg (1 ampola)', f: 'a cada 5 a 10 min, até 15 mg', dil: 'Sem diluir, em 2 a 5 min.', alt: 1, obs: 'Não usar em IC descompensada ou broncoespasmo.' })] },
-   { t: 'TV estável, ou FA com IC', p: 'A', i: [I('Amiodarona', '50 mg/mL, ampola de 3 mL (150 mg)', 'IV', { a: '150 mg (1 ampola) em 10 min (FA: 300 mg em 30 a 60 min)', f: 'depois 1 mg/min por 6 h e 0,5 mg/min por 18 h', dil: 'Ataque: 1 ampola + 100 mL de SG 5%. Manutenção: 6 ampolas (900 mg) + 482 mL de SG 5% (1,8 mg/mL): 33 mL/h por 6 h, depois 17 mL/h.', g: 1, alt: 1 })] }],
-  ori: ['Na FA, calcular CHA₂DS₂-VA para decidir anticoagulação.'], fo: ['samu', 'diluh', 'sbc'], nv: 'amiodarona 300 mg na FA' },
+   { t: 'TV estável, ou FA com IC', p: 'A', i: [I('Amiodarona', '50 mg/mL, ampola de 3 mL (150 mg)', 'IV', { a: '150 mg (1 ampola) em 10 min (FA: 300 mg em 1 h)', f: 'depois 1 mg/min por 6 h e 0,5 mg/min por 18 h (FA: 10 a 50 mg/h por 24 h)', dil: 'Ataque: 1 ampola + 100 mL de SG 5%. Manutenção: 6 ampolas (900 mg) + 482 mL de SG 5% (1,8 mg/mL): 33 mL/h por 6 h, depois 17 mL/h.', g: 1, alt: 1 })] }],
+  ori: ['Na FA, calcular CHA₂DS₂-VA para decidir anticoagulação.'], fo: ['samu', 'diluh', 'fahc'] },
 { id: 'dm2', n: 'Diabetes tipo 2', cid: 'E11', s: ['UBS'], cat: 'Cardiovascular e metabólico', busca: 'glicose metformina insulina',
   al: ['Diagnóstico: 2 exames alterados (jejum ≥ 126, HbA1c ≥ 6,5%, TOTG 2 h ≥ 200), ou glicemia ≥ 200 com sintomas.', 'Glicemia > 300, sintomas ou HbA1c > 9 a 10%: considerar insulina desde o início.'],
   rx: [{ t: 'Oral', p: 'A', i: [
@@ -453,7 +454,7 @@ const COND = [
   al: ['Febre com obstrução é urgência urológica. Atenção também a rim único, anúria ou IRA.', '> 50 anos, 1º episódio: pensar em aneurisma de aorta.', 'Pedir teste de gravidez, urina e creatinina.'],
   rx: [{ t: 'No pronto-socorro', p: 'A', i: [cetoIV(), dipIV(), ondIV({ se: 'se vômitos' }), morf({ se: 'se dor refratária', alt: 1 })] },
    { t: 'Casa', p: 'A', i: [ibu({ dur: 'por 5 dias' }), dip({ alt: 1 }), I('Tansulosina', 'cápsula de 0,4 mg', 'VO', { a: '0,4 mg', f: '1x/dia, após refeição', dur: 'por até 4 semanas', se: 'se cálculo distal de 5 a 10 mm', obs: 'Risco de hipotensão postural.', alt: 1 })] }],
-  ori: ['Voltar se febre, dor que não cede, vômitos ou sem urinar.', 'Coar a urina; ultrassom ou TC e urologia.'], fo: ['samu', 'cab', 'diluh', 'msd', 'bula'], nv: 'tansulosina: o Manual MSD confirma o fármaco, não a dose' },
+  ori: ['Voltar se febre, dor que não cede, vômitos ou sem urinar.', 'Coar a urina; ultrassom ou TC e urologia.'], fo: ['samu', 'cab', 'diluh', 'msd', 'met'] },
 { id: 'vertigem', n: 'Vertigem periférica', cid: 'H81', s: ['PS', 'UBS'], cat: 'Dor e neurológico', busca: 'labirintite tontura vppb',
   al: ['Central: diplopia, disartria, ataxia grave, nistagmo vertical, cefaleia intensa. Investigar AVC.', 'VPPB: Dix-Hallpike e manobra de Epley são o tratamento.'],
   rx: [{ t: 'Fase aguda (até 3 dias)', p: 'A', i: [I('Dimenidrinato', '50 mg/mL (IM) ou dimenidrinato B6 DL (IV)', 'IM ou IV', { a: '50 mg', f: 'até de 6/6 h', dil: 'IV: usar só a apresentação DL (10 mL), diluir em 100 mL de SF 0,9%.', obs: 'Dá sono.' }), meto({ se: 'se vômitos', alt: 1 }), I('Meclizina', 'comprimido de 25 mg', 'VO', { a: '25 mg', f: 'de 8/8 a 12/12 h', dur: 'por no máximo 3 dias' })] }],
@@ -464,7 +465,7 @@ const COND = [
    { t: 'Manutenção', p: 'A', i: [
     I('Sertralina', 'comprimido de 50 mg', 'VO', { a: '25 mg por 7 dias, depois 50 mg', f: '1x/dia, pela manhã', dur: 'por pelo menos 6 a 12 meses após melhora', g: 2 }),
     I('Fluoxetina', 'cápsula de 20 mg', 'VO', { a: '20 mg', f: '1x/dia, pela manhã', dur: 'por pelo menos 6 a 12 meses após melhora', se: 'alternativa disponível no SUS', g: 2, alt: 1 }) ] }],
-  ori: ['Efeito em 2 a 4 semanas; pode piorar a ansiedade no começo. Não parar de repente.', 'Retorno em 1 a 2 semanas. Encaminhar para psicoterapia.'], fo: ['cab', 'dosesh', 'bula'], nv: 'sertralina: esquema de início; diazepam na crise' },
+  ori: ['Efeito em 2 a 4 semanas; pode piorar a ansiedade no começo. Não parar de repente.', 'Retorno em 1 a 2 semanas. Encaminhar para psicoterapia.'], fo: ['cab', 'dosesh', 'fdaser', 'bula'], nv: 'diazepam na crise' },
 
 /* ================= UROGENITAL E MULHER ================= */
 { id: 'itu', n: 'Infecção urinária', cid: 'N30.0 / N10', s: ['PS', 'UBS'], cat: 'Urinário e IST', busca: 'cistite pielonefrite disuria',
@@ -531,7 +532,7 @@ const COND = [
     I('AAS', 'comprimido de 100 mg', 'VO', { a: '100 mg', f: '1x/dia, à noite', dur: 'de 12 a 36 semanas', se: 'se risco de pré-eclâmpsia', al: 'aine', alt: 1 }),
     I('Carbonato de cálcio', '1.250 mg (500 mg de cálcio)', 'VO', { a: '1.000 mg de cálcio/dia (2 comprimidos)', f: 'junto às refeições, longe do ferro', dur: 'de 12 semanas até o parto', alt: 1 }) ] },
    { t: 'Náuseas', p: 'A', i: [I('Dimenidrinato + piridoxina', '50 mg + 10 mg, comprimido', 'VO', { a: '1 comprimido', f: 'até de 6/6 h', se: 'se náusea' })] }],
-  ori: ['Vacinas: dTpa a partir de 20 semanas, influenza, hepatite B, covid-19 e VSR conforme o calendário.'], fo: ['has', 'ferro', 'cab'], nv: 'ferro profilático de 40 mg; dimenidrinato + piridoxina' },
+  ori: ['Vacinas: dTpa a partir de 20 semanas, influenza, hepatite B, covid-19 e VSR conforme o calendário.'], fo: ['has', 'ferro', 'cab', 'nvg'], nv: 'ferro profilático de 40 mg' },
 
 /* ================= PELE E OLHOS ================= */
 { id: 'escabiose', n: 'Escabiose', cid: 'B86', s: ['UBS', 'PS'], cat: 'Pele', busca: 'sarna coceira ivermectina',
@@ -567,8 +568,8 @@ const COND = [
   al: ['Couro cabeludo e unha exigem tratamento oral.', 'Não usar corticoide tópico associado.'],
   rx: [{ t: 'Tinea do corpo, virilha e pé', i: [I('Miconazol 2% ou cetoconazol 2%', 'creme', 'tópica', { a: 'na lesão e 2 cm além da borda', p: 'na lesão e 2 cm além da borda', f: 'de 12/12 h', dur: 'por 2 a 4 semanas (manter 1 semana após sumir)' })] },
    { t: 'Pitiríase versicolor (pano branco)', i: [I('Cetoconazol 2%', 'xampu', 'tópica', { a: 'no corpo, deixar 5 min e enxaguar', p: 'no corpo, deixar 5 min e enxaguar', f: '1x/dia', dur: 'por 5 dias', alt: 1 })] },
-   { t: 'Extensa', p: 'A', i: [I('Fluconazol', 'cápsula de 150 mg', 'VO', { a: '150 mg (pitiríase: 300 mg)', f: '1x/semana', dur: 'por 2 a 4 semanas (pitiríase: 2 semanas)', g: 1, alt: 1 })] }],
-  ori: ['Secar bem as dobras. A mancha clara demora meses para repigmentar.'], fo: ['msd', 'bula'], nv: 'cetoconazol xampu por 5 dias; fluconazol' },
+   { t: 'Extensa', p: 'A', i: [I('Fluconazol', 'cápsula de 150 mg', 'VO', { a: '150 mg (pitiríase: 300 mg)', f: '1x/semana', dur: 'por 2 a 4 semanas (pitiríase: 2 a 4 semanas)', g: 1, alt: 1 })] }],
+  ori: ['Secar bem as dobras. A mancha clara demora meses para repigmentar.'], fo: ['msd', 'versi', 'bula'], nv: 'cetoconazol xampu por 5 dias; fluconazol 150 mg na tinha' },
 { id: 'varicela', n: 'Varicela', cid: 'B01.9', s: ['UBS', 'PS'], cat: 'Pele', busca: 'catapora',
   al: ['Não usar AAS (síndrome de Reye) nem ibuprofeno (infecção grave por estreptococo).', 'Aciclovir oral: > 12 anos, doença crônica de pele ou pulmão, corticoide, 2º caso em casa. Imunossuprimido, gestante ou grave: IV e internar.'],
   rx: [{ t: 'Tratamento', i: [par(), lora({ se: 'se prurido' }),
@@ -591,5 +592,5 @@ const COND = [
     I('Vacina dT ou dTpa', '0,5 mL', 'IM', { a: '0,5 mL', p: '0,5 mL (< 7 anos: DTP ou penta conforme o calendário)', f: 'conforme a situação vacinal' }),
     I('Imunoglobulina antitetânica', '250 UI', 'IM', { a: '250 UI', p: '250 UI', f: 'dose única, em outro local', se: 'alto risco e vacinação incerta ou < 3 doses', alt: 1 }), dip() ] },
    { t: 'Queimadura de 2º grau', i: [I('Sulfadiazina de prata 1%', 'creme', 'tópica', { a: 'camada de 3 a 5 mm, com curativo', p: 'camada de 3 a 5 mm, com curativo', f: '1x/dia', al: 'sulfa', g: 2, mi: 2, alt: 1 })] }],
-  ori: ['Queimadura: resfriar em água corrente por 20 min. Sem gelo, pasta ou manteiga.', 'Retirar pontos: face 5 dias; tronco 7 a 10; membros 10 a 14.'], fo: ['samu', 'anvisa', 'cab', 'msd'], nv: 'queimadura: 2 e 3 mL/kg/% (o SAMU confirma 4)' }
+  ori: ['Queimadura: resfriar em água corrente por 20 min. Sem gelo, pasta ou manteiga.', 'Retirar pontos: face 5 dias; tronco 7 a 10; membros 10 a 14.'], fo: ['samu', 'anvisa', 'cab', 'msd', 'queim'] }
 ];

@@ -44,7 +44,7 @@ function lista() {
 }
 
 /* ---- ficha ---- */
-const marcado = (gi, ii, it, r) => marcas[`${gi}-${ii}`] ?? (!it.alt && r.nivel < 2);
+const marcado = (gi, ii, it, r) => !r.bloq && (marcas[`${gi}-${ii}`] ?? (!it.alt && r.nivel < 2));
 function receita(gs) {
   let n = 0; const p = lePac(), L = [];
   for (const g of gs) {
@@ -65,10 +65,10 @@ function ficha() {
   <div class="alerta"><b>Atenção</b><ul>${c.al.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>
   ${c.calc ? `<div class="conta">${c.calc({ ...p, ped }).map(l => `<p>${esc(l).replace(/(\d) (mL|L|h|min|UI|mEq)/g, '$1\u00a0$2')}</p>`).join('')}</div>` : ''}
   <h2>Prescrição</h2><p>Marque o que vai prescrever. As alternativas vêm desmarcadas.</p>
-  ${gs.map(g => `<div class="grupo"><h3>${esc(g.t)}</h3>${g.itens.map(({ it, ii, r }) => `<label class="item"><input type="checkbox" id="m-${g.gi}-${ii}" data-m="${g.gi}-${ii}"${marcado(g.gi, ii, it, r) ? ' checked' : ''}><span>
+  ${gs.map(g => `<div class="grupo"><h3>${esc(g.t)}</h3>${g.itens.map(({ it, ii, r }) => `<label class="item"><input type="checkbox" id="m-${g.gi}-${ii}" data-m="${g.gi}-${ii}"${marcado(g.gi, ii, it, r) ? ' checked' : ''}${r.bloq ? ' disabled' : ''}><span>
     <strong>${esc(it.n)}</strong> <span class="ap">${esc(it.ap)}</span>
-    <p class="dose">${esc(r.txt)}</p><p>${esc([it.via, r.freq, it.dur, it.se].filter(Boolean).join(', '))}</p>
-    ${it.dil ? `<p class="dil">${esc(it.dil)}</p>` : ''}${it.obs ? `<p class="obs">${esc(it.obs)}</p>` : ''}${r.avisos.length ? `<p class="av av${r.nivel}">${esc(r.avisos.join(' '))}</p>` : ''}</span></label>`).join('')}</div>`).join('') || `<p>${c.so === 'P' ? 'Doença da infância: informe peso ou idade, ou escolha Criança em “Tratar como”.' : 'Sem esquema padrão para criança nesta ficha. Encaminhe ou consulte a pediatria.'}</p>`}
+    <p class="dose">${esc(r.txt)}</p>${r.bloq ? '' : `<p>${esc([it.via, r.freq, it.dur, it.se].filter(Boolean).join(', '))}</p>`}
+    ${it.dil && !r.bloq ? `<p class="dil">${esc(it.dil)}</p>` : ''}${it.obs ? `<p class="obs">${esc(it.obs)}</p>` : ''}${r.avisos.length ? `<p class="av av${r.nivel}">${esc(r.avisos.join(' '))}</p>` : ''}</span></label>`).join('')}</div>`).join('') || `<p>${c.so === 'P' ? 'Doença da infância: informe peso ou idade, ou escolha Criança em “Tratar como”.' : 'Sem esquema padrão para criança nesta ficha. Encaminhe ou consulte a pediatria.'}</p>`}
   <h2>Receita pronta</h2><textarea id="txt" aria-label="Texto da receita, pode editar" spellcheck="false">${esc(receita(gs))}</textarea>
   <div class="acoes"><button class="p" id="copiar">Copiar receita</button>${self === top ? '<button id="imprimir">Imprimir</button>' : ''}</div>
   <h2>Orientações e seguimento</h2><ul>${c.ori.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
@@ -108,7 +108,7 @@ calculadoras.atualiza = () => {
   $('#infp').textContent = `${i.prep} = ${fmt(i.c)} ${i.u}/mL`; $('#infu').textContent = `Dose (${uniInf(i)})`;
   const semP = i.por !== 'min' && !p.peso;
   $('#infr').textContent = !d ? falta('a dose') : semP ? falta('o peso no topo') : `${fmt(vazao(i, d, p.peso), 1)} mL/h`;
-  $('#inff').innerHTML = `Faixa usual: ${fmt(i.min)} a ${fmt(i.max)} ${uniInf(i)}${semP ? '' : ` (${fmt(vazao(i, i.min, p.peso), 1)} a ${fmt(vazao(i, i.max, p.peso), 1)} mL/h)`}.${d && (d > i.max || d < i.min) ? ' <b class="av2">Dose fora da faixa usual.</b>' : ''}`;
+  $('#inff').innerHTML = `Faixa usual: ${fmt(i.min)} a ${fmt(i.max)} ${uniInf(i)}${semP ? '' : ` (${fmt(vazao(i, i.min, p.peso), 1)} a ${fmt(vazao(i, i.max, p.peso), 1)} mL/h)`}.${d && (d > i.max || d < i.min) ? ' <b class="av2">Dose fora da faixa usual.</b>' : ''}${i.fo ? ' Fonte: ' + i.fo.map(f => `<a href="${esc(FONTES[f].u)}" target="_blank" rel="noopener">${esc(FONTES[f].t)}</a>`).join('; ') + '.' : ''}`;
   const k = num($('#dk').value), m = num($('#dm').value), a = num($('#da').value), vv = num($('#dv').value);
   if (!p.peso || !k || !a || !vv) { $('#dr').textContent = falta(p.peso ? 'todos os campos' : 'o peso no topo'); $('#dn').textContent = ''; }
   else { const b = k * p.peso, x = m ? Math.min(b, m) : b; $('#dr').textContent = `${fmt(x)} mg = ${fmt(x * vv / a)} mL`; $('#dn').textContent = `Concentração: ${fmt(a / vv)} mg/mL.${m && b > m ? ' Limitada ao máximo.' : ''}`; }
@@ -131,7 +131,7 @@ ${EPI.map(e => `<div class="epi"><b>${esc(e.v)}</b><p><a href="#${e.id}">${esc(e
 $('#v-fontes').innerHTML = `<div class="pg"><h1>Fontes e limites</h1><p>As doenças foram escolhidas pela epidemiologia de Sergipe e pelas queixas comuns de pronto-socorro e atenção básica. Não há um ranking nacional único de diagnósticos.</p><p>Elaborado em dezembro de 2026 com apoio de inteligência artificial. Precisa de revisão por médico antes do uso de rotina.</p>
 <h2>Documentos abertos para este site (seções de dose e preparo)</h2><ul>${Object.values(FONTES).filter(f => f.lido).map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a></li>`).join('')}</ul>
 <h2>Referências de uso corrente, não abertas no original</h2><ul>${Object.values(FONTES).filter(f => !f.lido).map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a></li>`).join('')}</ul>
-<h2>O que ainda falta conferir</h2><ul>${COND.filter(c => c.nv).map(c => `<li><a href="#${c.id}">${esc(c.n)}</a>: ${esc(c.nv)}</li>`).join('')}<li><a href="#calculadoras">Bomba de infusão</a>: faixas de dose de vasopressina, midazolam e fentanila</li></ul>
+<h2>O que ainda falta conferir</h2><ul>${COND.filter(c => c.nv).map(c => `<li><a href="#${c.id}">${esc(c.n)}</a>: ${esc(c.nv)}</li>`).join('')}</ul>
 <h2>Como a dose é calculada</h2><ul><li>Criança: menor de 12 anos, ou menor de 18 com menos de 40 kg. Sem idade, vale o peso (abaixo de 40 kg). Você pode forçar em “Tratar como”.</li><li>A dose por kg nunca passa do máximo por tomada.</li><li>O sexo entra na função renal, no peso predito e nos alertas de gestação.</li><li>A função renal não ajusta as doses sozinha: siga a observação de cada item.</li></ul></div>`;
 
 /* ---- navegação ---- */
