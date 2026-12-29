@@ -99,3 +99,10 @@ test('segunda conferência nas fontes', () => {
   a.match(C('sepse').calc(pac({ peso: 70, meses: 800 }))[1], /60 a 65/); a.match(C('sepse').calc(ad)[1], /65 mmHg/);
   a.equal(M.INFUSOES.find(x => x.n === 'Midazolam').max, .1);
 });
+test('terceira conferência nas fontes', () => {
+  const c20 = pac({ peso: 20, meses: 72 }), it = (id, n) => M.itensPara(C(id), pac({ peso: 70, meses: 480 })).flatMap(g => g.itens).find(x => x.it.n.startsWith(n));
+  a.match(it('agitacao', 'Haloperidol').it.obs, /0,5 a 1 mg/);
+  a.match(it('sepse', 'Norepinefrina').r.txt, /0,05 a 0,1/);
+  const fen = acha('asma', c20, 'Fenoterol'); a.ok(!/NaN/.test(fen.txt)); a.match(fen.txt, /7 gotas|6 gotas/);
+  a.deepEqual(M.COND.filter(c => c.nv).map(c => c.id).sort(), ['dermatofitose', 'dismenorreia', 'enxaqueca']);
+});
